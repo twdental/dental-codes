@@ -17,7 +17,7 @@
   --ink:#f2fafb; --body:#cfe3e7; --mute:#9dbdc4; --cyan:#9fe3ee; --under:#4d8c98; --peach:#ffc99b;
   --or:#f3a468; --or-hi:#ffba83; --or-ink:#2a1405; --ok:#8be0b4; --ok-ink:#06281a;
   --tag:#24474f; --tag-t:#cde2e6; --warn:#4b3813; --warn-t:#ffd894; --of:#17432f; --of-t:#a4e8c4; --us:#1d3b63; --us-t:#bcd8ff;
-  --v1:#dcf0f3; --v2:#4f808b; --v3:#14262d; --ao:#f3a468; --aof:#57432f;
+  --v1:#dcf0f3; --v2:#4f808b; --v3:#14262d; --pic:var(--tile); --pic-hi:var(--tile-hi); --ao:#f3a468; --aof:#57432f;
   --code:Consolas,"Cascadia Mono","SF Mono",Menlo,ui-monospace,monospace; color-scheme:dark;
 }
 :root[data-theme=light]{
@@ -26,7 +26,7 @@
   --ink:#10272e; --body:#2a454d; --mute:#4a646c; --cyan:#0a6073; --under:#7fb0ba; --peach:#9c400b;
   --or:#bd530e; --or-hi:#9f440a; --or-ink:#fff; --ok:#1a7347; --ok-ink:#fff;
   --tag:#dbe7e9; --tag-t:#2f4a52; --warn:#fdebc4; --warn-t:#6d4700; --of:#d9f0e2; --of-t:#155a37; --us:#dce8fb; --us-t:#1d4480;
-  --v1:#8db4bc; --v2:#35616c; --v3:#1f3f48; --ao:#e07a2b; --aof:#fbdcc2; color-scheme:light;
+  --v1:#fff; --v2:#487a86; --v3:#1f3f48; --pic:#c8dade; --pic-hi:#b3ccd2; --ao:#e07a2b; --aof:#fbdcc2; color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -71,7 +71,7 @@ h1{display:flex;font-size:inherit} h1 button{font-size:24px;font-weight:600;lett
 .path li{display:flex;align-items:center;flex:none} .path li+li::before{content:"";width:7px;height:7px;margin:0 9px 0 5px;border:solid var(--mute);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .path button,.path span{display:flex;align-items:center;gap:7px;height:40px;padding:0 8px;border-radius:10px;color:var(--body)} .path button:hover{background:var(--raise);color:var(--ink)}
 .path [aria-current]{color:var(--or);font-weight:600}
-.path .art{height:32px;--w:1.4px}
+.path .art{height:32px;--w:1.4px} :root[data-theme=light] .path .art{background:var(--pic);border-radius:7px;padding:3px 2px}
 #scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bar) transparent}
 .stage{max-width:1560px;margin:auto;padding:22px 28px 48px}
 #side{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:18px}
@@ -88,8 +88,11 @@ h1{display:flex;font-size:inherit} h1 button{font-size:24px;font-weight:600;lett
 
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--tile);border:1.5px solid var(--line);border-radius:14px;padding:14px 10px 13px;text-align:center;min-width:0}
-.tile:hover,.tile:focus-visible{background:var(--tile-hi);border-color:var(--or)}
+.tile:focus-visible{background:var(--tile-hi);border-color:var(--or)} @media(hover:hover){.tile:hover{background:var(--tile-hi);border-color:var(--or)}}   /* 觸控裝置不用懸停效果，否則換頁後會像被選取 */
 .tile:active{background:var(--raise)}
+/* 有圖示的按鈕：淺色模式用淡藍灰底，白色的牙齒和臉才看得清楚。兩層的圖示大小一致 */
+.tile.pic{background:var(--pic)} .tile.pic:focus-visible,.tile.pic:active{background:var(--pic-hi)} @media(hover:hover){.tile.pic:hover{background:var(--pic-hi)}}
+.tiles.pics{grid-auto-rows:1fr} .tile.pic{padding-left:5px;padding-right:5px} .fit .stage{padding-bottom:22px}
 .tile .pc{display:block;width:100%} .tile .art{width:100%;height:108px}
 .tile .nm,.cat{word-break:keep-all;overflow-wrap:anywhere}   /* 名稱只在標點或「與」前面換行 */
 .tile .nm{font-size:18px;font-weight:600;line-height:1.35;margin-top:10px;text-wrap:balance}
@@ -172,6 +175,8 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 /* 電腦版頂端：標題、回首頁、搜尋一組置中，設定靠右 */
 @media(min-width:1001px){header{display:grid;grid-template-columns:1fr minmax(0,680px) 1fr} .mid{grid-column:2;display:flex;align-items:center;gap:16px;min-width:0} .side{grid-column:3;justify-self:end;display:flex;align-items:center;gap:16px} .search{max-width:none}}
 @media(min-width:1500px){header{grid-template-columns:1fr minmax(0,780px) 1fr} h1 button{font-size:26px} header,footer{padding-left:max(28px,calc(50% - 752px));padding-right:max(28px,calc(50% - 752px))} .stage{padding-top:28px} #side h2{font-size:24px} .tiles:not(.small){grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px} .tiles:not(.small) .tile .art{height:138px} .tiles:not(.small) .nm{font-size:20px}}
+/* 電腦版圖示固定一排六個；七個時排成四加三，不留單獨一個 */
+@media(min-width:1001px){.tiles.pics{grid-template-columns:repeat(6,minmax(0,1fr))} .pics.n7 .tile:nth-child(5){grid-column-start:1}}
 /* 半邊視窗 */
 @media(max-width:1000px){
   h1:has(+.home:not([hidden])){display:none}   /* 空間不夠時，回首頁取代標題 */
@@ -198,12 +203,13 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
   footer{padding:3px 14px;gap:12px;font-size:13px;white-space:nowrap} footer .lg{display:none} footer p{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px} footer a,footer button{display:inline-block;padding:7px 0}
   @media(max-width:339px){.app footer{font-size:11.5px;gap:6px} .app footer p{gap:6px}}
   @media(max-width:374px){header{gap:9px 6px;padding:9px 12px 11px} h1 button{font-size:16px;letter-spacing:0} .home{padding:0 12px 0 10px;gap:5px} .dot{font-size:13px;gap:6px;padding:0} footer{font-size:12px;gap:8px;padding:3px 12px} footer p{gap:8px} .app .top #side h2{font-size:17px} .app .top .seg button{padding:7px}}
-  /* 首頁：三欄，圖示高度隨剩下的空間伸縮，不必捲動就看得到全部 */
-  #scroll.top{display:flex;flex-direction:column} .top .stage{flex:1 0 auto;width:100%;margin:0;display:flex;flex-direction:column;padding:10px 12px}
-  .top #side{flex-wrap:nowrap;justify-content:space-between;gap:8px;margin-bottom:10px} .top #side h2{font-size:19px;white-space:nowrap} .top #side>p{display:none} .top .seg{padding:3px} .top .seg button{padding:7px 9px;font-size:15px}
-  .top #main{flex:1;display:flex} .top .tiles{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(66px,1fr);gap:8px}
-  .top .tile{padding:7px 3px 8px;border-radius:12px;justify-content:center} .top .tile .pc{position:relative;flex:1 1 0;min-height:28px;max-height:92px} .top .tile .art{position:absolute;inset:0;margin:auto;height:100%;--w:1.7px}   /* 外框伸縮、圖填滿外框；直接伸縮圖的話 Safari 不會跟著放大 */
-  .top .tile .nm{font-size:14.5px;line-height:1.25;margin-top:5px}
+  /* 選科、選治療、選狀況：三欄四列，圖示高度隨剩下的空間伸縮，不必捲動就看得到全部 */
+  #scroll.fit{display:flex;flex-direction:column} .fit .stage{flex:1 0 auto;width:100%;margin:0;display:flex;flex-direction:column;padding:10px 12px}
+  .fit #side{flex-wrap:nowrap;justify-content:space-between;gap:8px;margin-bottom:10px} .fit #side h2{font-size:19px;white-space:nowrap} .top #side>p{display:none} .top .seg{padding:3px} .top .seg button{padding:7px 9px;font-size:15px}
+  .fit #main{flex:1;display:flex} .fit .tiles{flex:1;grid-template:repeat(4,minmax(66px,1fr))/repeat(3,minmax(0,1fr));gap:8px}
+  .fit .tile{padding:6px 3px 7px;border-radius:12px;justify-content:center} .fit .tile .pc{position:relative;flex:1 1 0;min-height:28px;max-height:92px} .fit .tile .art{position:absolute;inset:0;margin:auto;height:100%;--w:1.7px}   /* 外框伸縮、圖填滿外框；直接伸縮圖的話 Safari 不會跟著放大 */
+  .fit .tile .nm{font-size:14.5px;line-height:1.2;margin-top:4px}
+  @media(max-height:600px){.fit .tile{padding:4px 3px 5px} .fit .tile .nm{font-size:13.5px;margin-top:3px} .fit .tile .pc{min-height:25px} .fit:not(.top) .tiles{grid-template-rows:none;grid-auto-rows:minmax(72px,auto);align-content:start} .fit:not(.top) .tile .pc{min-height:34px}}   /* 矮螢幕：第二層不硬撐四列 */
   .fold .tiles.small .tile.w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;align-content:center;padding:11px 14px} .fold .tiles.small .tile.w .nm{font-size:16px;grid-row:span 2;text-wrap:wrap} .fold .tiles.small .tile.w .cd{font-size:17px;margin:0;text-align:right} .fold .tiles.small .tile.w .ct{font-size:14px;margin:0;text-align:right} .fold .tiles.small .tile.w .df,.fold .tiles.small .tile.w .tag{grid-column:1/-1;justify-self:start} .fold .cat{font-size:15px;color:var(--mute);padding-bottom:6px} .fold .row{padding:11px 0} .fold .row:first-child{padding-top:0}
   .fold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:12px 18px 12px 16px} .fold>summary small{grid-column:1} .fold>summary::after{grid-area:1/2/span 2;align-self:center}.fold>div{padding:2px 14px 16px}
 }
@@ -427,10 +433,11 @@ function where(h){
 }
 // 標出名稱可以換行的地方：標點後、括號或「與」前。Safari 不會自己在標點後換行
 const brk=t=>t.replace(/[、，。－–]/g,"$&<wbr>").replace(/與|（|\(/g,"<wbr>$&").replace(/X 光/g,"X&nbsp;光");
-const tile=(attr,art,nm,x="",k="")=>`<button class="tile ${art?"":"w "}${k}" ${attr}>${art?`<span class="pc">${pic(art)}</span>`:""}<span class="nm">${brk(nm)}</span>${x}</button>`;
+const tile=(attr,art,nm,x="",k="")=>`<button class="tile ${art?"pic ":"w "}${k}" ${attr}>${art?`<span class="pc">${pic(art)}</span>`:""}<span class="nm">${brk(nm)}</span>${x}</button>`;
 const BEST=tag("最符合搜尋","of","按 Enter 會開啟這一項");
 const dxTile=(c,sc,o={})=>tile(`data-code="${c}"`,"",esc(short(c)),`<span class="cd">${esc(fmt(c))}${D.dx[c].sev?"_":""}</span>${D.dx[c].unsp&&!/未特定|未明示/.test(short(c))?tag("未特定","warn"):""}${o.diff&&D.dx[c].n?`<span class="df">${rich(D.dx[c].n.d)}${state(D.dx[c].n)}</span>`:""}${o.best?BEST:""}`,o.me||o.best?"me":"");
 const txTile=(c,o={})=>tile(`data-code="${c}"`,"",esc(D.tx[c].zh),`<span class="cd">${c}</span><span class="ct">${D.tx[c].pts.toLocaleString()} 點</span>${o.best?BEST:""}`,"t"+(o.best?" me":""));
+const pics=a=>tiles(a,"pics n"+a.length);
 const tiles=(a,k="")=>`<div class="tiles ${k}">${a.join("")}</div>`;
 /* 清單先照臨床分類，左邊標分類名稱，分類照資料的編排順序（主要的在前）；
    同一類裡代碼由小到大，開頭不同就換行：處置看前兩碼（34 X 光、90 根管），診斷看前三碼（K04、K05）。
@@ -542,15 +549,15 @@ function render(){
     if(w.sel)P.push([here,esc(fmt(w.sel))]);
   }
   const mode=t=>`<div class="seg mode" role="group" aria-label="查找方向"><button data-nav="" aria-pressed="${!t}">查診斷碼</button><button data-nav="t" aria-pressed="${!!t}">查治療碼</button></div>`;
-  if(w.v==="thome"){ask="要做什麼治療？";seg=mode(1);h=tiles(D.treat.map(t=>tile(`data-nav="t/${t.id}"`,ART[t.art],esc(t.name))))}
+  if(w.v==="thome"){ask="要做什麼治療？";seg=mode(1);h=pics(D.treat.map(t=>tile(`data-nav="t/${t.id}"`,ART[t.art],esc(t.name))))}
   else if(w.v==="tcat"){
     ask="哪一項處置？";sub="";tip=1;
     h=sections(w.cat.groups,txTile,"small");
   }
-  else if(w.v==="home"){seg=mode(0);h=tiles(D.specs.map(s=>tile(`data-nav="s/${s.id}"`,ART[s.id],esc(s.name))))}
+  else if(w.v==="home"){seg=mode(0);h=pics(D.specs.map(s=>tile(`data-nav="s/${s.id}"`,ART[s.id],esc(s.name))))}
   else if(w.v==="spec"){
     ask="是什麼狀況？";sub="";
-    h=tiles(w.spec.scenarios.map(s=>tile(`data-nav="c/${s.id}"`,ART[s.id],esc(s.name))));
+    h=pics(w.spec.scenarios.map(s=>tile(`data-nav="c/${s.id}"`,ART[s.id],esc(s.name))));
   }else{
     const list=w.v!=="code",best=bestOf(w);
     if(list&&!w.grp&&w.dx.length&&w.tx.length)seg=`<div class="seg" role="group" aria-label="選診斷或處置"><button data-nav="${w.base}" aria-pressed="${w.v==="dx"}">診斷 ${w.dx.length}</button><button data-nav="${w.base}/tx" aria-pressed="${w.v==="tx"}">處置 ${w.tx.length}</button></div>`;
@@ -572,7 +579,7 @@ function render(){
     }
   }
   const prev=stack[stack.length-1],pc=prev&&prev.r.split("/").pop(),pw=pc&&(D.dx[pc]||D.tx[pc]);
-  $("bar").hidden=isTop(w);$("scroll").className=isTop(w)?"top":"";
+  $("bar").hidden=isTop(w);$("scroll").className=isTop(w)?"top fit":w.v==="spec"?"fit":"";
   $("bar").innerHTML=isTop(w)?"":`<div class="in"><button class="back${pw?" to":""}" data-back aria-label="${pw?"回到 "+fmt(pc):"上一步"}"><span>${pw?"回到 "+fmt(pc):"上一步"}</span></button><ol class="path" id="path">${P.map(([r,nm,art],i)=>`<li>${i===P.length-1?`<span aria-current="page">${art?pic(art):""}${nm}</span>`:`<button data-nav="${r}">${art?pic(art):""}${nm}</button>`}</li>`).join("")}</ol>${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}</div>`;
   $("side").innerHTML=`<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${seg}${isTop(w)&&web()?DL:""}`;
   if(!isTop(w))$("path").scrollLeft=9999;   // 路徑太長時先露出目前這一段
