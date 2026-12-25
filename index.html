@@ -161,8 +161,13 @@ footer p span{display:inline-block}   /* 一句一塊，放不下時整句換行
 footer a{color:var(--cyan);text-underline-offset:3px;padding:6px 0} footer a[href]:hover{color:var(--ink)}
 footer button:first-of-type{margin-left:auto} footer button{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 dialog{border:1.5px solid var(--line);border-radius:16px;padding:24px 28px;width:min(560px,92vw);color:var(--ink);background:var(--pop)}
+/* 內容自己捲動，按鈕固定在下面，不會被長內容擠到畫面外 */
+dialog[open]{display:flex;flex-direction:column;overflow:hidden} .body{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bar) transparent} dialog>.cp{align-self:flex-start} dialog>.cp,dialog>.acts{flex:none;margin-top:14px}
 dialog::backdrop{background:var(--shade)}
-dialog ol{margin:0 0 14px;padding-left:1.4em;font-size:15px;line-height:1.7;color:var(--body)} dialog li{margin-bottom:9px} dialog li b{color:var(--ink)}
+dialog ol{margin:0;padding-left:1.75em;font-size:15px;line-height:1.7;color:var(--body)} dialog li{margin-bottom:9px} dialog li b{color:var(--ink)}
+dialog h3{font-size:15px;font-weight:600;color:var(--or);margin:18px 0 4px}
+dl{margin:0;font-size:15px;line-height:1.55} dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)} dl div:first-child{border-top:0} dt{color:var(--mute)} dd{margin:0;color:var(--body)} dl .tag{margin:0;vertical-align:0} .nb{white-space:nowrap}
+dl.tags div{grid-template-columns:188px minmax(0,1fr);align-items:baseline} dialog .foot{margin:12px 0 0;font-size:14px;color:var(--mute)}
 dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-size:15px;color:var(--body)}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--aof);color:var(--ink);border:1.5px solid var(--or);font-weight:600;padding:11px 24px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .15s;width:max-content;max-width:92vw;z-index:20}
 #toast.on{opacity:1}
@@ -183,7 +188,7 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 }
 /* 手機 */
 @media(max-width:599px){
-  h1 button{font-size:18px} .dl{display:none}   /* 手機直接用網址，不提供下載 */
+  h1 button{font-size:18px} .dl{display:none} dialog{padding:18px 20px} dl div{grid-template-columns:4.2em minmax(0,1fr);padding:6px 0} dl.tags div{grid-template-columns:1fr} dialog h3{margin-top:12px} dialog .foot{margin:6px 0 0} dialog>.cp{align-self:stretch}   /* 手機直接用網址，不提供下載 */
   .theme{padding:0 11px;height:44px} .theme span{display:none}
   header{min-height:0;flex-wrap:wrap;padding:9px 14px 11px;gap:9px} .search{order:3;flex-basis:100%;max-width:none} .search input{font-size:16px;height:46px;border-radius:23px} .search svg{top:14px} .search button{height:46px}
   .stage{padding:14px 14px 40px} #side{margin-bottom:14px}
@@ -648,6 +653,13 @@ addEventListener("hashchange",()=>{
   stack.push({r:here,y:0});here=h;st.all.clear();show();
 });
 
+/* 開視窗：瀏覽器會自動聚焦第一個按鈕（最下面的「關閉」）並捲過去，所以改成聚焦標題、從最上面開始看 */
+function openDlg(id){
+  const d=$(id);
+  if(!d.querySelector(".body")){const b=document.createElement("div");b.className="body";b.append(...[...d.children].slice(0,-1));d.prepend(b)}   // 最後一個是按鈕，留在捲動區外
+  const h=d.querySelector("h2");h.tabIndex=-1;h.setAttribute("autofocus","");
+  d.showModal();h.focus({preventScroll:true});d.querySelector(".body").scrollTop=0;
+}
 /* 回報建議：開啟已帶入代碼的 Google 表單；不能連網時改用複製 */
 function fbInfo(c){   // c 空白＝對整體的建議
   const x=D.dx[c]||D.tx[c],code=!c?"整體建議":D.dx[c]?c.replace(/X+$/,""):c,name=x?x.zh:"",ver=(D.v.fee.match(/\d{3}\.\d{2}\.\d{2}/)||[""])[0];
@@ -660,7 +672,7 @@ function feedback(c){
   $("fbd").innerHTML=`<h2 id="fbh">回報建議：${esc(code)}</h2><p>${esc(name)}</p><p>${url?"會開啟 Google 表單，代碼和名稱已經填好，寫下建議就可以送出。電腦不能連網時，可以先複製內容，再用其他方式傳送。":"複製下面的內容，補上建議後傳給管理者。"}</p>
     <p><b>請勿填寫病患姓名、病歷號等資料。</b></p>${url?"":`<p class="fbt">${esc(txt)}</p>`}
     <div class="acts">${url?`<button class="cp" data-form="${esc(url)}">開啟表單</button>`:""}<button class="${url?"alt":"cp"}" data-fbcopy="${esc(txt)}">複製回報內容</button><button class="alt" data-close>取消</button></div>`;
-  $("fbd").showModal();
+  openDlg("fbd");
 }
 
 function disclaimer(){
@@ -671,7 +683,7 @@ function disclaimer(){
     <li><b>不是官方網站。</b>本工具由個人整理，不代表健保署或任何機構的立場，也不提供民眾醫療建議；有口腔問題請就醫。</li>
     <li><b>使用責任。</b>使用本工具所做的診斷、申報或其他決定，由使用者自行負責；因此產生的核刪、損失或爭議，製作者不負賠償責任。</li></ol>
     <button class="cp" data-close>關閉</button>`;
-  $("fbd").showModal();$("fbd").scrollTop=0;
+  openDlg("fbd");
 }
 /* 下載單一檔案：只在網站上提供，已經下載的檔案不再顯示 */
 const web=()=>/^http/.test(location.protocol);
@@ -680,7 +692,7 @@ function download_(){
   $("fbd").innerHTML=`<h2 id="fbh">下載到電腦</h2><p>會下載一個 HTML 檔，放在桌面點兩下就能開啟，不需連網。</p>
     <p class="fbt"><b>下載的檔案不會自動更新。</b>內容或健保規定有修正時，請回到這個網站重新下載，並刪除舊檔。</p><p>這一版的日期是 ${D.v.built}，檔名也會帶上日期。</p>
     <div class="acts"><button class="cp" data-save>下載檔案</button><button class="alt" data-close>取消</button></div>`;
-  $("fbd").showModal();
+  openDlg("fbd");
 }
 function save(){
   const a=document.createElement("a");a.href=location.pathname;a.download=`牙科代碼速查_${D.v.built}.html`;document.body.appendChild(a);a.click();a.remove();
@@ -737,7 +749,7 @@ document.addEventListener("click",e=>{
   else if("save" in d)save();
   else if(b.id==="qx"){$("q").value="";setQuery("");$("q").focus()}
   else if(b.id==="theme")theme(document.documentElement.dataset.theme!=="light");
-  else if(b.id==="about")$("dlg").showModal();
+  else if(b.id==="about")openDlg("dlg");
   else if(b.id==="disc")disclaimer();
   else if("close" in d)b.closest("dialog").close();
 });
@@ -758,9 +770,11 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Enter"&&inQ){const m=bestOf(W),t=m&&document.querySelector(`#main .tile[data-code="${m}"]`)||document.querySelector("#main .tile");if(t){$("q").blur();t.click()}}
   else if(e.key==="Escape"){if(inQ&&st.q){$("q").value="";setQuery("")}else if(!inQ&&!isTop(W))back()}
 });
-$("dlg").innerHTML=`<h2 id="dt">資料版本與標示</h2><p>本頁版本 ${D.v.built}${web()?"":"（下載的檔案，不會自動更新）"}<br>${esc(D.v.icd)}<br>${esc(D.v.fee)}<br>${esc(D.v.en)}</p>
-  <p>${SRC.nhi()} 依健保署支付標準的備註或編碼指引。標「原文」的是原文，其餘是整理過的說明。<br>${SRC.us()} 依美國英文註記或編碼指引整理，用來分辨診斷，不是健保署的申報規定。<br>${OURS} 本工具整理的建議。沒有標「官方依據」的說明、短標題與對應也都是，診斷與申報請以病歷事實和健保署公告為準，發現問題請按「回報建議」。<br>${tag("未特定","warn")} 英文為 unspecified，能確定時請選更明確的代碼。</p>
-  <p>上方的「診斷碼小數點」打開時是 K04.02，關掉是 K0402，畫面顯示和複製都會照這個設定；處置碼不受影響。</p><p>按鈕上是短標題，正式名稱請看複製代碼的那一頁。</p><p>本工具不需連網，也不收集任何資料；只有您開啟並送出回饋表單時，填寫的內容才會傳給 Google 表單。</p><button class="cp" data-close>關閉</button>`;
+const defs=(a,k="")=>`<dl class="${k}">${a.map(([t,d])=>`<div><dt>${t}</dt><dd>${d.replace(/ICD-10-CM( FY\d+)?/g,'<span class="nb">$&</span>')}</dd></div>`).join("")}</dl>`;
+$("dlg").innerHTML=`<h2 id="dt">資料版本與標示</h2>
+  <h3>資料來源</h3>${defs([["本頁版本",D.v.built+(web()?"":"（下載的檔案，不會自動更新）")],["診斷碼",esc(D.v.icd)],["處置碼",esc(D.v.fee)],["英文註記",esc(D.v.en.replace(/ ?英文註記$/,""))]])}
+  <h3>標示說明</h3>${defs([[SRC.nhi(),"依支付標準備註或編碼指引整理"],[SRC.us(),"用來分辨診斷，不是健保申報規定"],[OURS,"本工具整理，沒有標示的也算這類"],[tag("未特定","warn"),"能確定時，請選更明確的代碼"]],"tags")}
+  <p class="foot">查詢內容不會外傳；只有送出回饋表單時，填寫的內容才會傳給 Google。</p><button class="cp" data-close>關閉</button>`;
 theme();
 here=where(hash()).v==="home"?"":hash();render();
 </script>
